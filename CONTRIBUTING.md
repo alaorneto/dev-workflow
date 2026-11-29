@@ -60,7 +60,7 @@ Nos testes, o `gh` simulado (`tests/fake_gh.py`) responde no próprio processo d
 Os testes do hook do Claude Code precisam do Node no PATH; sem ele, são pulados. Lint e tipos, nas versões que o CI usa:
 
 ```bash
-py -3 -m pip install ruff==0.17.6 mypy==2.4.1
+py -3 -m pip install --require-hashes -r requirements-ci.txt   # ruff e mypy com hashes, as mesmas do CI
 py -3 -m ruff check .        # regras em ruff.toml
 py -3 -m mypy                # scripts/, configurado em mypy.ini
 ```
