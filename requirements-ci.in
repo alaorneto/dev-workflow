@@ -1,0 +1,4 @@
+# Ferramentas de lint e tipos do autoteste (só no repositório do skill). Regere o lock com:
+#   uv pip compile requirements-ci.in --universal --generate-hashes --python-version 3.11 -o requirements-ci.txt
+ruff==0.17.6
+mypy==2.4.1
