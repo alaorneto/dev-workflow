@@ -868,6 +868,35 @@ class LanguageTest(unittest.TestCase):
                 with self.subTest(language=language, label=name):
                     self.assertLessEqual(len(description), 100)
 
+    def test_changelog_sections_require_non_empty_unique_id_and_title(self):
+        for sections_list in (
+            [{"id": "breaking", "title": "Breaking"}, {"id": "maintenance"}],
+            [{"id": "breaking", "title": "Breaking"}, {"id": "maintenance", "title": "  "}],
+            [{"id": "breaking", "title": "B"}, {"id": "maintenance", "title": "M"}, {"title": "No id"}],
+            [
+                {"id": "breaking", "title": "B"},
+                {"id": "maintenance", "title": "M"},
+                {"id": "maintenance", "title": "Dup"},
+            ],
+        ):
+            with self.assertRaises(ConfigError, msg=str(sections_list)):
+                Config({"changelog": {"sections": sections_list}})
+
+    def test_release_subject_pattern_accepts_repeated_tag(self):
+        cfg = Config({"release": {"commit_message": "chore(release): {tag} ({tag})"}})
+        pattern = cfg.release_subject_pattern()
+        match = pattern.match("chore(release): v1.2.3 (v1.2.3)")
+        self.assertIsNotNone(match)
+        self.assertEqual(match.group("tag"), "v1.2.3")
+        self.assertIsNone(pattern.match("chore(release): v1.2.3 (v1.2.4)"))
+
+    def test_i18n_normalizes_language_case_and_formats_version_files_none(self):
+        self.assertEqual(i18n.translate("EN", "label.epic"), i18n.translate("en", "label.epic"))
+        self.assertEqual(i18n.messages("pt-br"), i18n.messages("pt-BR"))
+        self.assertIn("{current}", i18n.translate("pt-BR", "bootstrap.version_files.none"))
+        self.assertIn("{current}", i18n.translate("en", "bootstrap.version_files.none"))
+        self.assertIn("{current}", i18n.translate("en", "bootstrap.version_files.none", current="IGNORED"))
+
 
 if __name__ == "__main__":
     unittest.main()

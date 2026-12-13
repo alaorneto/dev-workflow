@@ -402,6 +402,7 @@ MESSAGES: dict[str, str] = {
     "config.schema": "deve ser 1.",
     "config.types.empty": "precisa de ao menos um tipo.",
     "config.changelog.section_missing": "precisa de uma seção com id `{id}`.",
+    "config.changelog.section_duplicate": "id `{id}` repetido em `changelog.sections`.",
     "config.one_of": "deve ser um de {accepted}.",
     "config.types.prefixes": "precisa de ao menos um prefixo de commit e branch.",
     "config.types.section": "não corresponde a um id de `changelog.sections`.",
@@ -644,16 +645,20 @@ MESSAGES: dict[str, str] = {
     "bootstrap.version_files.repeated": "ATENÇÃO: `{literal}` aparece {count} vezes; ajuste `search` ou use `count`.",
     "bootstrap.version_files.none": (
         "# Nenhum arquivo de versão reconhecido: a versão vive só nas tags. Para escrevê-la em arquivos:\n"
-        '# [[versioning.files]]\n# path = "caminho/do/arquivo"\n# search = \'version = "{current}"\'\n'
+        '# [[versioning.files]]\n# path = "caminho/do/arquivo"\n# search = \'version = "{{current}}"\'\n'
     ),
     "bootstrap.manifest.about": "Gerado pelo bootstrap.py do skill dev-workflow; não edite à mão.",
     "bootstrap.manifest.unreadable": "{manifest} ilegível: {error}",
     "bootstrap.manifest.format": "{manifest} não está no formato {schema} (schema, version, skill_dir, files)",
     "bootstrap.manifest.language": "{manifest}: `language` ({value}) não é um idioma aceito; use um de {accepted}",
+    "bootstrap.manifest.file_path": "{manifest}: caminho de arquivo inválido ({value})",
     "bootstrap.skill_dir.outside": (
         "o caminho do skill ({value}) tem de ser relativo à raiz e ficar dentro do repositório"
     ),
     "bootstrap.skill_dir.root": "o caminho do skill ({value}) não pode ser a raiz do repositório nem ficar em .git",
+    "bootstrap.skill_dir.chars": (
+        "o caminho do skill ({value}) não pode ter espaços nem caracteres especiais de shell"
+    ),
     "bootstrap.hook.present": "hook commit-msg já instalado em {path}",
     "bootstrap.hook.foreign": (
         "ATENÇÃO: {path} já existe e é de outra origem; use --force para trocar ou chame o script a partir dele"
@@ -733,6 +738,7 @@ MESSAGES: dict[str, str] = {
     ),
     "bootstrap.update.manifest_written": "{manifest} gravado",
     "bootstrap.update.manifest_updated": "{manifest} atualizado",
+    "bootstrap.update.cleanup_warning": "ATENÇÃO: não consegui remover a cópia temporária {path}: {error}",
     "bootstrap.update.config_kept": "{name} mantido (o update nunca troca a configuração)",
     "bootstrap.update.next": (
         "\nPróximos passos:\n"
@@ -825,7 +831,6 @@ MESSAGES: dict[str, str] = {
     "bootstrap.doctor.tag": "última tag de versão: {tag}",
     "bootstrap.doctor.offline": "sem acesso ao GitHub (gh ou GITHUB_REPOSITORY): labels e permissões não conferidos",
     "bootstrap.doctor.labels_error": "não consegui listar labels: {error}",
-    "bootstrap.doctor.gh_unavailable": "gh indisponível",
     "bootstrap.doctor.labels_missing": "labels ausentes: {labels} (rode `github_issues.py sync-labels`)",
     "bootstrap.doctor.labels_ok": "{count} labels do fluxo existem no GitHub",
     "bootstrap.doctor.pr_permission": (
