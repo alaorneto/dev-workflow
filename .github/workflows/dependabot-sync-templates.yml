@@ -1,0 +1,57 @@
+name: Sincronizar SHAs do Dependabot nos modelos
+
+# Exclusivo deste repositório: quando o Dependabot atualiza actions fixadas em .github/workflows/,
+# propaga exatamente os mesmos SHAs para assets/workflows/ no próprio PR, eliminando retrabalho
+# manual e evitando falhas de divergência na suíte do skill.
+#
+# Segurança: o script de sincronização é lido da branch base confiável e só altera linhas
+# `uses: <owner>/<repo>@<40-hex>` em assets/workflows/*.yml.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - ".github/workflows/*.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dependabot-sync-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  sync-templates:
+    name: Sincronizar SHAs em assets/workflows
+    if: >
+      github.actor == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          token: ${{ secrets.RELEASE_TOKEN || github.token }}
+          fetch-depth: 0
+      - name: Propagar SHAs de .github/workflows para assets/workflows
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          trusted="$RUNNER_TEMP/sync_action_pins.py"
+          git show "origin/$BASE_REF:scripts/sync_action_pins.py" > "$trusted"
+          python3 -I "$trusted" --root "$GITHUB_WORKSPACE"
+      - name: Commitar modelos sincronizados no PR do Dependabot
+        run: |
+          changed="$(git diff --name-only)"
+          if [ -z "$changed" ]; then exit 0; fi
+          unexpected="$(printf '%s\n' "$changed" | grep -v '^assets/workflows/.*\.yml$' || true)"
+          if [ -n "$unexpected" ]; then
+            echo "Alteração fora de assets/workflows/: $unexpected" >&2
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/workflows/*.yml
+          git commit -m "ci(deps): sync pinned action SHAs into workflow templates"
+          git push origin "HEAD:${{ github.event.pull_request.head.ref }}"

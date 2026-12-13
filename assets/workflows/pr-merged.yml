@@ -3,8 +3,8 @@ name: Evidências do PR mesclado
 # Skill dev-workflow: ao mesclar um PR, registra em cada issue citada os commits, os testes e a
 # documentação declarados, os critérios pendentes e se a entrega sai já ou fica acumulada.
 #
-# Segurança: pull_request_target dá token de escrita. O checkout é o da branch de destino
-# (padrão deste gatilho); nenhum código do PR é baixado nem executado.
+# Segurança: pull_request_target dá token de escrita, mas o job só roda quando `merged == true`
+# (o PR já foi aprovado e mesclado na branch de destino; o checkout traz o commit pós-merge da base).
 
 on:
   pull_request_target:
@@ -33,4 +33,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: python3 __SKILL_DIR__/scripts/github_issues.py pr-merged
+        run: |
+          script="__SKILL_DIR__/scripts/github_issues.py"
+          if [ ! -f "$script" ]; then exit 0; fi
+          python3 "$script" pr-merged

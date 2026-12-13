@@ -127,11 +127,11 @@ Um fechamento feito com o token do workflow não dispara outro evento `issues: c
 
 ## Limites conhecidos
 
-- O idioma é `pt-BR` ou `en` (chave `language`): ele decide os padrões, o que o `bootstrap.py` gera e as mensagens que já estão no catálogo. As mensagens dos scripts que ainda não estão no catálogo, os comentários dos workflows gerados, este documento e o `SKILL.md` continuam em português. Trocar o idioma muda o nome do check obrigatório, que tem de ser ajustado à mão na proteção de branch ([instalação](installation.md#trocar-o-idioma-de-um-projeto)).
+- O idioma é `pt-BR` ou `en` (chave `language`): ele decide os padrões, o que o `bootstrap.py` gera, as mensagens dos scripts (`scripts/devflow/locales/`) e o hook do Claude Code. Os comentários dos workflows gerados, este documento e o `SKILL.md` continuam em português. Trocar o idioma muda o nome do check obrigatório, que tem de ser ajustado à mão na proteção de branch ([instalação](installation.md#trocar-o-idioma-de-um-projeto)).
 - Só GitHub (`gh`). O cálculo funciona sem ele (`DEV_WORKFLOW_OFFLINE=1`), com os sinais dos commits.
 - Um repositório, uma versão. Monorepo com versões independentes por pacote não é coberto.
 - O token padrão do Actions não redispara workflows: o PR de release (modo `pull-request`) não roda checks sozinho, e a tag criada não dispara workflows `on: push: tags`. Use `release.dispatch_workflow` ou o segredo `RELEASE_TOKEN`.
-- No modo `pull-request`, um PR que entra na branch depois de o PR de release ser preparado e antes de ele ser mesclado só é reconhecido como pendente quando o PR de release entra por merge commit. Com squash ou rebase ele fica atrás da tag sem linha no changelog: exija branch atualizada (veja a instalação). Todas as linhas de manutenção dividem a mesma branch de PR de release.
+- No modo `pull-request`, um PR que entra na branch depois de o PR de release ser preparado e antes de ele ser mesclado só é reconhecido como pendente quando o PR de release entra por merge commit. Com squash ou rebase ele fica atrás da tag sem linha no changelog: exija branch atualizada (veja a instalação). Cada linha de manutenção usa sua própria branch de PR de release (`<pr_branch>-<branch>` ou `{branch}`), isolada da branch padrão.
 - Revert parcial feito à mão, sem a linha `This reverts commit <sha>`, não é reconhecido: a mudança e o revert contam os dois.
 - O hook `commit-msg` só lê o número de branches `<prefixo>/<N>-<slug>` com o prefixo de um tipo; outra convenção de nome exige `Refs #N` na mensagem.
 - A análise de import dinâmico, reflexão e contratos implícitos continua sendo julgamento: o agente pode errar, e por isso a sobreposição existe.

@@ -110,7 +110,7 @@ require_analysis = false
 
 # Onde a versão é escrita. `search` é texto literal com {current}; a troca padrão põe {new} no
 # lugar. Use `regex` + `replace` quando o texto não contém a versão corrente inteira.
-# Marcadores: {current} {new} e, para cada um, _pep440 _core _major _minor _patch _next_minor _next_major.
+# Marcadores: {current} {new} e, para cada um, _pep440 _core _major _minor _patch _next_minor _next_major _prerelease _channel; mais {date}.
 [[versioning.files]]
 path = "VERSION"
 search = '{current}'

@@ -1,0 +1,5 @@
+schema = 1
+language = "en"
+
+[repository]
+default_branch = "main"
