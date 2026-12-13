@@ -918,6 +918,9 @@ MESSAGES: dict[str, str] = {
     "workflow.selftest.name": "Autoteste do skill dev-workflow",
     "workflow.selftest.job": "Suíte do skill",
     "workflow.selftest.step": "Testes do skill",
+    "workflow.selftest.lint": "Lint e tipos do skill",
+    "workflow.selftest.tools": "Ferramentas",
+    "workflow.selftest.mypy": "Tipos (mypy)",
     # (fim de bootstrap)
     # --- labels (o GitHub limita a descrição a 100 caracteres) ----------------------------------
     "label.prerelease": "O merge publica uma pré-release {channel} com tudo que está acumulado",

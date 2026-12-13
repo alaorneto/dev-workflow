@@ -548,8 +548,42 @@ class WorkflowHardeningTest(unittest.TestCase):
         self.assertIn("if: github.event_name == 'merge_group'", first)
         self.assertRegex(first, r"run: echo ")
         for step in verification:
-            self.assertRegex(step, r"if: (always\(\) && )?github\.event_name == 'pull_request'", step[:80])
+            self.assertRegex(step, r"if: .*github\.event_name == 'pull_request'", step[:160])
+        self.assertNotIn("if: always() && github.event_name == 'pull_request'", check)
         self.assertIn("if: github.event_name == 'pull_request' &&", jobs["version-preview"])
+
+    def test_doctor_checks_dev_workflow_selftest_when_present_and_sync_action_pins_works(self):
+        import sync_action_pins
+
+        box = Sandbox(BASE_CONFIG)
+        self.addCleanup(box.close)
+        completed = box.run("bootstrap.py", "init", "--no-labels", "--selftest")
+        self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+        selftest = box.read(".github/workflows/dev-workflow-selftest.yml")
+        self.assertNotIn("  lint:\n", selftest)  # projeto adotante não sobe runner no-op de lint
+        box.write({".github/workflows/dev-workflow-selftest.yml": selftest + "# alterado\n"})
+        script = str(box.work / VENDORED / "scripts/bootstrap.py")
+        doctor = box.run(script, "doctor")
+        self.assertIn(".github/workflows/dev-workflow-selftest.yml difere do modelo", doctor.stdout)
+
+        # sync_action_pins propaga novos SHAs preservando flags `# __IF_*__` e detecta divergência.
+        src = box.base / "src_wf"
+        dst = box.base / "dst_wf"
+        src.mkdir()
+        dst.mkdir()
+        new_sha = "a" * 40
+        old_sha = "b" * 40
+        (src / "ci.yml").write_text(f"      - uses: actions/checkout@{new_sha} # v8\n", encoding="utf-8")
+        (dst / "ci.yml").write_text(
+            f"      - uses: actions/checkout@{old_sha} # v7 # __IF_SELF_REPO__\n", encoding="utf-8"
+        )
+        self.assertEqual(sync_action_pins.sync_directory(src, dst, check=True), [dst / "ci.yml"])
+        self.assertEqual(sync_action_pins.sync_directory(src, dst, check=False), [dst / "ci.yml"])
+        self.assertEqual(
+            (dst / "ci.yml").read_text(encoding="utf-8"),
+            f"      - uses: actions/checkout@{new_sha} # v8 # __IF_SELF_REPO__\n",
+        )
+        self.assertEqual(sync_action_pins.sync_directory(src, dst, check=True), [])
 
 
 if __name__ == "__main__":

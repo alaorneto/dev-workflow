@@ -1,6 +1,7 @@
 # Atualiza as actions fixadas por SHA em .github/workflows. O PR do Dependabot fica isento do fluxo
-# de issues por `exempt_authors` em .github/dev-workflow.toml. Ele não enxerga os modelos em
-# assets/workflows/: leve o mesmo SHA para lá no PR (o `bootstrap.py doctor` aponta a diferença).
+# de issues por `exempt_authors` em .github/dev-workflow.toml. O workflow
+# `dependabot-sync-templates.yml` propaga os mesmos SHAs para `assets/workflows/` automaticamente
+# (localmente, rode `python3 scripts/sync_action_pins.py`).
 version: 2
 updates:
   - package-ecosystem: github-actions

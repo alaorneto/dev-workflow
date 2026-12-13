@@ -69,6 +69,7 @@ COPY_IGNORE = (
     "mypy.ini",
     "requirements-ci.in",
     "requirements-ci.txt",
+    "sync_action_pins.py",
     "SECURITY.md",
     "CONTRIBUTING.md",
 )
@@ -286,6 +287,9 @@ def workflow_texts(language: str, skill_dir: str) -> dict[str, str]:
         "workflow.selftest.name": translate(language, "workflow.selftest.name"),
         "workflow.selftest.job": translate(language, "workflow.selftest.job"),
         "workflow.selftest.step": translate(language, "workflow.selftest.step"),
+        "workflow.selftest.lint": translate(language, "workflow.selftest.lint"),
+        "workflow.selftest.tools": translate(language, "workflow.selftest.tools"),
+        "workflow.selftest.mypy": translate(language, "workflow.selftest.mypy"),
     }
 
 
@@ -363,6 +367,8 @@ def template_values(
         "REPOSITORY_URL": f"{github_server_url()}/{repo_slug}",
         # `actions: write` no release.yml só quando há workflow de publicação a disparar.
         "IF_DISPATCH": "1" if cfg and cfg.release["dispatch_workflow"] else "",
+        # O job `lint` do selftest só existe no repositório do próprio skill (ruff.toml/mypy.ini não vão para projetos).
+        "IF_SELF_REPO": "1" if skill_dir == "." else "",
         "LANGUAGE": language,
     }
 
@@ -1263,8 +1269,9 @@ def doctor(_args: argparse.Namespace) -> int:
             report.ok(t("bootstrap.doctor.manifest_ok", manifest=MANIFEST, version=manifest.version, count=count))
 
     repository = current_repository(git)
+    has_selftest = (root / ".github/workflows/dev-workflow-selftest.yml").is_file()
     by_language = planned_by_language(
-        root, skill_dir, cfg.default_branch, cfg, git, selftest=False, repository=repository or "OWNER/REPO"
+        root, skill_dir, cfg.default_branch, cfg, git, selftest=has_selftest, repository=repository or "OWNER/REPO"
     )
     bad_encoding: set[str] = set()
     for name, content in by_language[cfg.language].items():
