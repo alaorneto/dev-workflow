@@ -16,13 +16,13 @@ Nos comandos, `py -3` é o Python no Windows; no Linux e no macOS, use `python3`
    py -3 scripts/github_issues.py start <N>             # cria <prefixo>/<N>-<slug>
    ```
 4. **Commits.** Conventional Commits em inglês, como o histórico: `<tipo>(<escopo>): <assunto>`, corpo com o porquê e o trailer `Refs #N`. Quebra de compatibilidade leva `!` depois do tipo ou o rodapé `BREAKING CHANGE: <o que muda e como migrar>`. Não use `--no-verify`.
-5. **Pull request.** Corpo pelo modelo (`.github/pull_request_template.md`): `Closes #N` para a entrega completa, `Refs #N` para a parcial; em "Testes executados", só o que rodou de fato, com o comando e o resultado; em "Versão", o impacto para quem usa o skill. O título também segue Conventional Commits: ele vira o commit do squash e a linha do changelog. Antes de abrir, você pode rodar o mesmo check do CI:
+5. **Pull request.** Corpo pelo modelo (`.github/pull_request_template.md`): `Closes #N` para a entrega completa, `Refs #N` para a parcial; em "Testes executados", só o que rodou de fato, com o comando e o resultado; em "Versão", o impacto para quem usa o skill. O título também segue Conventional Commits: ele vira o commit do squash e a linha do changelog. Depois de abrir o PR (ou em draft), você pode rodar o mesmo check do CI localmente:
    ```bash
    py -3 scripts/github_issues.py check-pr --pr <N>
    ```
 6. **Revisão e merge.** Quem mantém o repositório revisa e mescla; o merge é a aprovação. Depois dele, sem intervenção, cada issue citada recebe o comentário de evidências, as de `Closes` fecham, e a caixa no epic é marcada.
 
-Os PRs do Dependabot ficam fora do fluxo de issues (`exempt_authors` na configuração). Eles só atualizam `.github/workflows/`: leve o mesmo SHA para os modelos em `assets/workflows/` no próprio PR.
+Os PRs do Dependabot ficam fora do fluxo de issues (`exempt_authors` na configuração). Como o Dependabot só atualiza `.github/workflows/`, o workflow `.github/workflows/dependabot-sync-templates.yml` roda `scripts/sync_action_pins.py` para propagar os novos SHAs para os modelos em `assets/workflows/` automaticamente (`py -3 scripts/sync_action_pins.py --check` e `bootstrap.py doctor` conferem a paridade).
 
 ## Labels de versão
 
