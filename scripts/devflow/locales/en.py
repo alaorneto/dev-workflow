@@ -295,6 +295,8 @@ MESSAGES: dict[str, str] = {
     "evidence.version.none": (
         "**Version:** the PR creates no version; this delivery accumulates and goes into the next published version."
     ),
+    "evidence.truncated": "… ({omitted} line(s) omitted due to GitHub's comment size limit)",
+    "issues.merged.offline": "GitHub is disabled (DEV_WORKFLOW_OFFLINE); pr-merged needs the API.",
     "issues.merged.not_found": "PR #{number} not found.",
     "issues.merged.not_merged": "PR #{number} was not merged; nothing to record.",
     "issues.merged.already": "#{issue}: the evidence from PR #{number} is already recorded.",
@@ -395,6 +397,7 @@ MESSAGES: dict[str, str] = {
         "start needs GitHub to read the type and the title of #{number}, and it is turned off "
         "(DEV_WORKFLOW_OFFLINE). Run it again without the variable."
     ),
+    "issues.epics.offline": "GitHub is disabled (DEV_WORKFLOW_OFFLINE); epic commands need the API.",
     # (fim de issues)
     # === config.py, semver.py, gh.py, plan.py (#38): as chaves deste módulo ==============================
     # config.py: shape and types (the key comes first, in `dev-workflow.toml: `key` ...`)
@@ -428,6 +431,7 @@ MESSAGES: dict[str, str] = {
     ),
     "config.files.count": "must be an integer greater than zero.",
     "config.globs.empty": "needs at least one pattern.",
+    "config.globs.invalid": "invalid glob `{glob}`: {error}",
     "config.floors.group": "needs a capture group with the version.",
     "config.commit_message.tag": "must contain `{{tag}}`.",
     "config.release.mark": "accepts `comment` and `milestone`.",
@@ -485,6 +489,7 @@ MESSAGES: dict[str, str] = {
     "plan.note.floor_raised": "`{path}` declares the floor {version}: the level goes up from {old} to {new}.",
     "plan.override.source": "label `{label}` on {change}",
     "plan.override.no_reason": "(no reason given)",
+    "plan.override.conflict": "Conflicting overrides ({details}): using {chosen}.",
     # plan.py: problems
     "plan.problem.nothing": "Nothing has accumulated since the last version; there is nothing to publish.",
     "plan.problem.floor": (
@@ -501,6 +506,8 @@ MESSAGES: dict[str, str] = {
     ),
     # plan.py: recorded analysis (format errors)
     "plan.analysis.schema": 'The analysis needs `"schema": 1` and a `changes` list.',
+    "plan.analysis.head": "`head` must be a hexadecimal SHA (7 to 40 digits).",
+    "plan.analysis.breaking": "`{where}.breaking` must be a boolean (and `true` requires `level: major`).",
     "plan.analysis.object": "{where} must be an object.",
     "plan.analysis.reference": "{where} needs `pr` (a number) or `commit` (a SHA with 7 characters or more).",
     "plan.analysis.level": "{where}.level must be one of {accepted}.",
@@ -566,6 +573,7 @@ MESSAGES: dict[str, str] = {
     ),
     "release.forged.ignored": "Release commit {sha} ({tag}) ignored: {reason}. No version comes out of it.",
     "release.mark.failed": "could not mark #{number}: {error}",
+    "release.milestone.close_failed": "could not close milestone {tag}: {error}",
     "release.tag.created": "Tag {tag} created on {sha}.",
     "release.github.created": "GitHub Release {tag} created.",
     "release.dispatch.done": "Workflow {workflow} dispatched for {tag}.",
@@ -582,6 +590,9 @@ MESSAGES: dict[str, str] = {
     "release.override.no_reason": "(no reason given)",
     "release.override.manual": "manual run",
     "release.prepared.publishing": "Release commit of {tag} has no tag yet; publishing.",
+    "release.prepared.dry_run": (
+        "[dry-run] Prepared release commit found ({tag} at {sha}): a real run would tag and publish it."
+    ),
     "release.preview.no_tag": "No reachable version tag: the preview starts after `release.py baseline`.",
     "release.preview.comment_failed": "could not comment the preview on the PR: {error}",
     "release.baseline.exists": "The repository already has version tags; the base tag is not needed.",
@@ -590,6 +601,7 @@ MESSAGES: dict[str, str] = {
     ),
     "release.baseline.created": "Base tag {tag} created on {sha}.",
     "release.baseline.pushed": "Tag pushed to the remote.",
+    "release.baseline.no_remote": "no {remote} remote: tag {tag} was created locally only (not pushed).",
     "release.check.no_tree": "--tree {tree} is not a directory.",
     "release.check.pr_tip": ", the highest reachable from the PR tip",
     "release.check.initial": "versioning.initial_version (no tag yet)",
