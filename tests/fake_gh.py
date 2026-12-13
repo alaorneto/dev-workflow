@@ -12,7 +12,7 @@ import json
 import os
 import re
 import sys
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 
 def not_found():
@@ -112,6 +112,14 @@ def handle(method, path, query, body, state, repository=""):
                     comment["body"] = body["body"]
                     return comment
         not_found()
+    if path == "labels" and method == "GET":
+        return [{"name": name, **spec} for name, spec in state.get("labels", {}).items()]
+    if path == "actions/permissions/workflow" and method == "GET":
+        perms = state.get("workflow_permissions")
+        if perms == 403:
+            sys.stderr.write("gh: Must have admin rights to Repository. (HTTP 403)\n")
+            return SystemExit(1)
+        return perms if isinstance(perms, dict) else {"can_approve_pull_request_reviews": True}
     if path == "milestones" and method == "GET":
         return state["milestones"]
     if path == "milestones" and method == "POST":
@@ -125,7 +133,7 @@ def handle(method, path, query, body, state, repository=""):
         return milestone
     match = re.fullmatch(r"releases/tags/(.+)", path)
     if match:
-        return state["releases"].get(match[1]) or not_found()
+        return state["releases"].get(unquote(match[1])) or not_found()
     if path == "releases" and method == "POST":
         if state.get("fail_release_once"):
             state["fail_release_once"] = False
@@ -135,7 +143,7 @@ def handle(method, path, query, body, state, repository=""):
         return body
     match = re.fullmatch(r"actions/workflows/(.+)/dispatches", path)
     if match and method == "POST":
-        state["dispatches"].append({"workflow": match[1], **body})
+        state["dispatches"].append({"workflow": unquote(match[1]), **body})
         return {}
     sys.stderr.write(f"fake_gh: rota não simulada: {method} {path}\n")
     raise SystemExit(2)

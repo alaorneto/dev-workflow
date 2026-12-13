@@ -248,7 +248,17 @@ class Config:
             _fail("schema", self.t("config.schema"))
         if not isinstance(d["types"], dict) or not d["types"]:
             _fail("types", self.t("config.types.empty"))
-        section_ids = {section.get("id") for section in d["changelog"]["sections"]}
+        section_ids: set[str] = set()
+        for index, section in enumerate(d["changelog"]["sections"]):
+            section_id = str(section.get("id", "")).strip()
+            title = str(section.get("title", "")).strip()
+            if not section_id:
+                _fail(f"changelog.sections[{index}].id", self.t("config.required"))
+            if not title:
+                _fail(f"changelog.sections[{index}].title", self.t("config.required"))
+            if section_id in section_ids:
+                _fail(f"changelog.sections[{index}].id", self.t("config.changelog.section_duplicate", id=section_id))
+            section_ids.add(section_id)
         for needed in (BREAKING_SECTION, FALLBACK_SECTION):
             if needed not in section_ids:
                 _fail("changelog.sections", self.t("config.changelog.section_missing", id=needed))
@@ -505,7 +515,9 @@ class Config:
 
     def release_subject_pattern(self) -> re.Pattern[str]:
         """Reconhece o commit de release, inclusive com o sufixo ``(#N)`` de um squash."""
-        template = re.escape(str(self.release["commit_message"])).replace(re.escape("{tag}"), r"(?P<tag>\S+)")
+        escaped_tag = re.escape("{tag}")
+        template = re.escape(str(self.release["commit_message"]))
+        template = template.replace(escaped_tag, r"(?P<tag>\S+)", 1).replace(escaped_tag, r"(?P=tag)")
         return re.compile(rf"^{template}(?: \(#\d+\))?$")
 
 
@@ -521,7 +533,7 @@ def find_root(start: Path | None = None) -> Path:
 def find_config(root: Path) -> Path | None:
     explicit = os.environ.get(CONFIG_ENV)
     if explicit:
-        return Path(explicit)
+        return Path(explicit).resolve()
     return next((root / name for name in CONFIG_CANDIDATES if (root / name).is_file()), None)
 
 
@@ -533,7 +545,7 @@ def load(root: Path | None = None) -> Config:
         i18n.activate(cfg.language)
         return cfg
     try:
-        data = tomllib.loads(path.read_text(encoding="utf-8"))
+        data = tomllib.loads(path.read_text(encoding="utf-8-sig"))
     except UnicodeDecodeError:
         raise ConfigError(i18n.t("config.file.not_utf8", path=path)) from None
     except (OSError, tomllib.TOMLDecodeError) as exc:
