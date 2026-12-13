@@ -935,8 +935,8 @@ def update(args: argparse.Namespace) -> int:
             if failures:
                 return _refuse(t("bootstrap.update.failed_partial", error=exc, failures="; ".join(failures)))
             return _refuse(t("bootstrap.update.failed", error=exc, old=old))
-        for leftover, exc in transaction.commit():
-            print(t("bootstrap.update.cleanup_warning", path=leftover, error=exc), file=sys.stderr)
+        for leftover, cleanup_err in transaction.commit():
+            print(t("bootstrap.update.cleanup_warning", path=leftover, error=cleanup_err), file=sys.stderr)
         for name in obsolete:
             _prune_empty((root / name).parent, root)
         print(
