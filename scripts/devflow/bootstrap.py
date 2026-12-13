@@ -789,6 +789,8 @@ def init(args: argparse.Namespace) -> int:
     actions.append(t("bootstrap.init.manifest", manifest=MANIFEST))
     if (root / ".pre-commit-config.yaml").is_file():
         actions.append(t("bootstrap.init.pre_commit", skill_dir=skill_dir))
+        snippet = render(template_path("pre-commit-hook.yaml", language).read_text(encoding="utf-8"), values).rstrip()
+        actions.append(snippet)
     elif not args.dry_run:
         actions.append(install_hook(root, skill_dir, force=args.force))
     if not args.no_labels and not args.dry_run and not offline():
