@@ -198,7 +198,7 @@ The rules behind it, in short (details in [references/versioning.md](references/
 
 ### Closing with evidence
 
-- On merge, each referenced issue receives a comment with the commits, the tests and the documentation declared in the PR, plus any acceptance criteria still unchecked. Issues referenced with `Closes` are closed by GitHub.
+- On merge, each referenced issue receives a comment with the commits, the tests and the documentation declared in the PR, plus any acceptance criteria still unchecked. Issues referenced with `Closes` are closed by GitHub. A PR from a fork gets no automatic comment (its token is read-only); someone with write access runs `github_issues.py pr-merged --pr N`.
 - Closing without a PR requires the user's explicit approval: every criterion checked or waived by them, commits pushed, a closing comment, and only then `gh issue close N --reason completed`. An abandoned item is closed as "not planned", by the user's decision, with the reason in a comment.
 
 ## Enforcement layers

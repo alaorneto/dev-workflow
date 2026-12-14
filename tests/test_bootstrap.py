@@ -502,6 +502,24 @@ class WorkflowHardeningTest(unittest.TestCase):
                 for job, block in _jobs(template.read_text(encoding="utf-8")).items():
                     self.assertIn("timeout-minutes:", block, f"{template.name}: {job}")
 
+    def test_no_workflow_is_triggered_by_pull_request_target(self):
+        # O GitHub bloqueia o gatilho por padrão em repositórios públicos desde 2026-12-02 (#80).
+        trigger = re.compile(r"(?m)^  pull_request_target:")
+        box = self._box()
+        for name in ("pr-check.yml", "pr-merged.yml", "release.yml", "epic-checklist.yml", "semver-analysis.yml"):
+            self.assertNotRegex(box.read(f".github/workflows/{name}"), trigger, name)
+        for template in (SCRIPTS.parent / "assets/workflows").glob("*.yml"):
+            self.assertNotRegex(template.read_text(encoding="utf-8"), trigger, template.name)
+
+    def test_evidence_runs_after_the_merge_on_the_target_branch_of_a_pr_of_the_repository(self):
+        merged = self._box().read(".github/workflows/pr-merged.yml")
+        self.assertRegex(merged, r"(?m)^on:\n  pull_request:\n    types: \[closed\]$")
+        job = _jobs(merged)["evidence"]
+        self.assertIn("github.event.pull_request.merged == true", job)
+        self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", job)
+        self.assertIn("ref: ${{ github.event.pull_request.base.ref }}", job)
+        self.assertIn("persist-credentials: false", job)
+
     def test_the_analysis_is_recorded_by_a_copy_made_before_the_agent_runs(self):
         analysis = self._box().read(".github/workflows/semver-analysis.yml")
         steps = _steps(_jobs(analysis)["analysis"])
