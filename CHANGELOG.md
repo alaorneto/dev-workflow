@@ -2,6 +2,12 @@
 
 As versões depois da tag de base são escritas pelo workflow de release (`scripts/release.py run`): não edite as seções de versão à mão.
 
+## [1.3.1](https://github.com/alaorneto/dev-workflow/compare/v1.3.0...v1.3.1) — 2026-12-14
+
+### Correções
+
+- Trocar o gatilho pull_request_target do workflow de evidências, bloqueado em repositórios públicos ([#80](https://github.com/alaorneto/dev-workflow/issues/80)) — PR [#81](https://github.com/alaorneto/dev-workflow/pull/81)
+
 ## [1.3.0](https://github.com/alaorneto/dev-workflow/compare/v1.2.4...v1.3.0) — 2026-12-13
 
 ### Melhorias
